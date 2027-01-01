@@ -16,7 +16,7 @@ func NewClient(network string) *Client {
 	}
 }
 
-func (c *Client) request(conn itp.Conn, endpoint string, method MessageMethod, payload any) (*Message, error) {
+func (c *Client) request(conn Conn, endpoint string, method MessageMethod, payload any) (*Message, error) {
 	if err := ValidateEndpoint(endpoint); err != nil {
 		return nil, err
 	}

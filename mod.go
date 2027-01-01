@@ -18,6 +18,7 @@ type Conn struct {
 
 type Message struct {
 	Type     MessageType     `json:"type"`
+	NodeID   string          `json:"nodeId"`
 	Method   MessageMethod   `json:"method,omitempty"`
 	ID       string          `json:"id,omitempty"`
 	Endpoint string          `json:"endpoint,omitempty"`
@@ -31,6 +32,7 @@ const (
 	MessageTypeRequest  MessageType = "request"
 	MessageTypeResponse MessageType = "response"
 	MessageTypeEvent    MessageType = "event"
+	MessageTypePing     MessageType = "ping"
 )
 
 const (

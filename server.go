@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"net"
+	"strings"
 )
 
 type Handler func(*Message) (*Message, error)
@@ -36,8 +37,8 @@ func (s *Server) handleSingleRequest(conn *Conn) {
 		return
 	}
 
-	if req.Type == MessageTypeRequest {
-		log.Printf("Request %s [%s] [%s] %+v\n", req.ID, req.Endpoint, req.Method, req.Payload)
+	if req.Type == MessageTypeRequest || req.Type == MessageTypePing {
+		log.Printf("%s %s [%s] [%s] %+v\n", strings.ToTitle(string(req.Type)), req.ID, req.Endpoint, req.Method, req.Payload)
 
 		var handlers *map[string]Handler
 		if handlers = &s.gets; req.Method == MessageMethodPost {
@@ -47,10 +48,24 @@ func (s *Server) handleSingleRequest(conn *Conn) {
 		if !ok {
 			// 404 Not Found
 			log.Printf("WARN: Unhandled request to '%s'\n", req.Endpoint)
-			data := map[string]any{
+			var data any
+			if data = map[string]any{
 				"error": "endpoint-not-found",
+			}; req.Type == MessageTypePing {
+				data = false
 			}
 			resp, err := NewResponse(req, data)
+			if err != nil {
+				log.Printf("ERROR: Failed to create response for client: %v\n", err)
+			}
+			if err := conn.WriteMessage(resp); err != nil {
+				log.Printf("ERROR: Failed to send response to client: %v\n", err)
+			}
+			return
+		}
+
+		if req.Type == MessageTypePing {
+			resp, err := NewResponse(req, true)
 			if err != nil {
 				log.Printf("ERROR: Failed to create response for client: %v\n", err)
 			}

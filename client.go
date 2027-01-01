@@ -1,16 +1,22 @@
 package itp
 
+import (
+	"net"
+
+	"github.com/adalcore/itp"
+)
+
 type Client struct {
-	conn Conn
+	network string
 }
 
-func NewClient(conn Conn) *Client {
+func NewClient(network string) *Client {
 	return &Client{
-		conn: conn,
+		network: network,
 	}
 }
 
-func (c *Client) request(endpoint string, method MessageMethod, payload any) (*Message, error) {
+func (c *Client) request(conn itp.Conn, endpoint string, method MessageMethod, payload any) (*Message, error) {
 	if err := ValidateEndpoint(endpoint); err != nil {
 		return nil, err
 	}
@@ -20,11 +26,11 @@ func (c *Client) request(endpoint string, method MessageMethod, payload any) (*M
 		return nil, err
 	}
 
-	if err := c.conn.WriteMessage(req); err != nil {
+	if err := conn.WriteMessage(req); err != nil {
 		return nil, err
 	}
 
-	resp, err := c.conn.ReadMessage()
+	resp, err := conn.ReadMessage()
 	if err != nil {
 		return nil, err
 	}
@@ -32,10 +38,20 @@ func (c *Client) request(endpoint string, method MessageMethod, payload any) (*M
 	return resp, nil
 }
 
-func (c *Client) Post(endpoint string, payload any) (*Message, error) {
-	return c.request(endpoint, MessageMethodPost, payload)
+func (c *Client) Post(address, endpoint string, payload any) (*Message, error) {
+	conn, err := net.Dial(c.network, address)
+	if err != nil {
+		return nil, err
+	}
+	iConn := itp.NewConn(conn)
+	return c.request(iConn, endpoint, MessageMethodPost, payload)
 }
 
-func (c *Client) Get(endpoint string, payload any) (*Message, error) {
-	return c.request(endpoint, MessageMethodGet, payload)
+func (c *Client) Get(address, endpoint string, payload any) (*Message, error) {
+	conn, err := net.Dial(c.network, address)
+	if err != nil {
+		return nil, err
+	}
+	iConn := itp.NewConn(conn)
+	return c.request(iConn, endpoint, MessageMethodGet, payload)
 }

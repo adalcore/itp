@@ -2,8 +2,6 @@ package itp
 
 import (
 	"net"
-
-	"github.com/adalcore/itp"
 )
 
 type Client struct {
@@ -16,7 +14,7 @@ func NewClient(network string) *Client {
 	}
 }
 
-func (c *Client) request(conn Conn, endpoint string, method MessageMethod, payload any) (*Message, error) {
+func (c *Client) request(conn *Conn, endpoint string, method MessageMethod, payload any) (*Message, error) {
 	if err := ValidateEndpoint(endpoint); err != nil {
 		return nil, err
 	}
@@ -43,7 +41,7 @@ func (c *Client) Post(address, endpoint string, payload any) (*Message, error) {
 	if err != nil {
 		return nil, err
 	}
-	iConn := itp.NewConn(conn)
+	iConn := NewConn(conn)
 	return c.request(iConn, endpoint, MessageMethodPost, payload)
 }
 
@@ -52,6 +50,6 @@ func (c *Client) Get(address, endpoint string, payload any) (*Message, error) {
 	if err != nil {
 		return nil, err
 	}
-	iConn := itp.NewConn(conn)
+	iConn := NewConn(conn)
 	return c.request(iConn, endpoint, MessageMethodGet, payload)
 }
